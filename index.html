@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To-Do List App</title>
+    <style>
+        body {
+            background-color: #0f0f1a;
+            color: white;
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        h1 {
+            color: #c8a400;
+            font-size: 2.5rem;
+            margin-bottom: 5px;
+        }
+
+        p {
+            color: #888;
+            margin-bottom: 30px;
+        }
+
+        .input-area {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        input {
+            padding: 12px 20px;
+            width: 400px;
+            border-radius: 8px;
+            border: 2px solid #c8a400;
+            background-color: #1a1a2e;
+            color: white;
+            font-size: 1rem;
+        }
+
+        .btn-add {
+            padding: 12px 25px;
+            background-color: #c8a400;
+            color: #0f0f1a;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .filters {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .filters button {
+            padding: 8px 20px;
+            border-radius: 8px;
+            border: 1px solid #444;
+            background-color: #1a1a2e;
+            color: white;
+            cursor: pointer;
+        }
+
+        .filters button.active {
+            background-color: #c8a400;
+            color: #0f0f1a;
+            border-color: #c8a400;
+            font-weight: bold;
+        }
+
+        .btn-clear {
+            padding: 8px 20px;
+            border-radius: 8px;
+            border: none;
+            background-color: #4a1d2e;
+            color: #ff6b8b;
+            cursor: pointer;
+            margin-left: 30px;
+        }
+
+        #todo-list {
+            list-style: none;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 0;
+        }
+
+        #todo-list li {
+            background-color: #1a1a2e;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-align: left;
+        }
+
+        #todo-list li span {
+            flex: 1;
+        }
+
+        #todo-list li.completed span {
+            text-decoration: line-through;
+            color: #888;
+        }
+
+        .btn-delete {
+            background-color: #6b1a1a;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 5px 10px;
+            cursor: pointer;
+        }
+
+        .empty-msg {
+            color: #888;
+            margin-top: 40px;
+        }
+
+        .empty-msg p {
+            font-size: 1rem;
+        }
+
+        #counter {
+            margin-top: 20px;
+            color: #888;
+        }
+
+        #counter span {
+            color: #c8a400;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>My To-Do List</h1>
+    <p>Stay organized and productive</p>
+
+    <div class="input-area">
+        <input type="text" id="todoInput" placeholder="What needs to be done?">
+        <button class="btn-add" id="addBtn">Add</button>
+    </div>
+
+    <div class="filters">
+        <button id="filterAll" class="active">All</button>
+        <button id="filterActive">Active</button>
+        <button id="filterCompleted">Completed</button>
+        <button class="btn-clear" id="clearBtn">Clear Completed</button>
+    </div>
+
+    <ul id="todo-list"></ul>
+
+    <div class="empty-msg" id="emptyMsg">
+        <p>✔</p>
+        <p>No tasks yet. Add one above!</p>
+    </div>
+
+    <div id="counter"><span id="count">0</span> tasks remaining</div>
+
+    <script>
+        let currentFilter = 'all';
+
+        let input = document.getElementById('todoInput');
+        let addBtn = document.getElementById('addBtn');
+        let list = document.getElementById('todo-list');
+        let emptyMsg = document.getElementById('emptyMsg');
+        let countSpan = document.getElementById('count');
+
+        addBtn.addEventListener('click', function() {
+            let text = input.value;
+
+            if (text === '') return;
+
+            let li = document.createElement('li');
+
+            let checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            
+            checkbox.addEventListener('click', function() {
+                li.classList.toggle('completed');
+                updateCounter();
+                filterTasks(currentFilter);
+            });
+
+            let span = document.createElement('span');
+            span.textContent = text;
+
+            let deleteBtn = document.createElement('button');
+            deleteBtn.textContent = 'Delete';
+            deleteBtn.className = 'btn-delete';
+            
+            deleteBtn.addEventListener('click', function() {
+                li.remove();
+                updateCounter();
+                showEmpty();
+            });
+
+            li.appendChild(checkbox);
+            li.appendChild(span);
+            li.appendChild(deleteBtn);
+            list.appendChild(li);
+
+            input.value = '';
+            updateCounter();
+            showEmpty();
+            filterTasks(currentFilter);
+        });
+
+        function updateCounter() {
+            let allTasks = document.querySelectorAll('#todo-list li');
+            let completed = document.querySelectorAll('#todo-list li.completed');
+            let remaining = allTasks.length - completed.length;
+            countSpan.textContent = remaining;
+        }
+
+        function showEmpty() {
+            if (list.children.length === 0) {
+                emptyMsg.style.display = 'block';
+            } else {
+                emptyMsg.style.display = 'none';
+            }
+        }
+
+        function filterTasks(filter) {
+            currentFilter = filter;
+            let allTasks = document.querySelectorAll('#todo-list li');
+
+            allTasks.forEach(function(li) {
+                if (filter === 'all') {
+                    li.style.display = 'flex';
+                } else if (filter === 'active') {
+                    if (li.classList.contains('completed')) {
+                        li.style.display = 'none';
+                    } else {
+                        li.style.display = 'flex';
+                    }
+                } else if (filter === 'completed') {
+                    if (li.classList.contains('completed')) {
+                        li.style.display = 'flex';
+                    } else {
+                        li.style.display = 'none';
+                    }
+                }
+            });
+
+            document.getElementById('filterAll').classList.remove('active');
+            document.getElementById('filterActive').classList.remove('active');
+            document.getElementById('filterCompleted').classList.remove('active');
+
+            if (filter === 'all') document.getElementById('filterAll').classList.add('active');
+            if (filter === 'active') document.getElementById('filterActive').classList.add('active');
+            if (filter === 'completed') document.getElementById('filterCompleted').classList.add('active');
+        }
+
+        document.getElementById('filterAll').addEventListener('click', function() { filterTasks('all'); });
+        document.getElementById('filterActive').addEventListener('click', function() { filterTasks('active'); });
+        document.getElementById('filterCompleted').addEventListener('click', function() { filterTasks('completed'); });
+
+        document.getElementById('clearBtn').addEventListener('click', function() {
+            let completedTasks = document.querySelectorAll('#todo-list li.completed');
+            completedTasks.forEach(function(li) {
+                li.remove();
+            });
+            updateCounter();
+            showEmpty();
+        });
+
+        input.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                addBtn.click();
+            }
+        });
+    </script>
+</body>
+</html>
